@@ -1,5 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
+  // トップレベル = production（ローカル dev もこれを使う）
   "name": "ojoxux-com",
   "compatibility_date": "2025-01-05",
   "main": "worker/src/index.ts",
@@ -8,6 +9,9 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
   },
+  "observability": {
+    "enabled": true
+  },
   "d1_databases": [
     {
       "binding": "DB",
@@ -15,5 +19,25 @@
       "database_id": "434f718c-37d6-4345-a811-8916d7429abc",
       "migrations_dir": "migrations/d1"
     }
-  ]
+  ],
+  "env": {
+    // Worker 名は自動で "ojoxux-com-staging" になる
+    // vars / d1_databases は継承されないので env 側で再定義が必要
+    "staging": {
+      "observability": {
+        "enabled": false
+      },
+      "vars": {
+        "WAKATIME_MOCK": "1"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "ojoxux-com-staging-db",
+          "database_id": "a5aaeeae-f279-4249-b148-853f54b9a93a",
+          "migrations_dir": "migrations/d1"
+        }
+      ]
+    }
+  }
 }

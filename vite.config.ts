@@ -3,7 +3,7 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
 	plugins: [
-		// prod / staging の設定ファイルは WRANGLER_CONFIG で切り替える
-		cloudflare({ configPath: process.env.WRANGLER_CONFIG ?? "wrangler.jsonc" }),
+		// 環境は CLOUDFLARE_ENV で切り替える（未指定 = production）
+		cloudflare(),
 	],
 });
