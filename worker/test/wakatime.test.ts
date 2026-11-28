@@ -136,6 +136,21 @@ describe("fetchWakaTimeActivity", () => {
 		);
 	});
 
+	it("503 に Retry-After があれば再試行しない", async () => {
+		const fetchMock = vi.fn(
+			async () =>
+				new Response(null, {
+					status: 503,
+					headers: { "Retry-After": "120" },
+				}),
+		);
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		vi.stubGlobal("fetch", fetchMock);
+
+		expect(await fetchWakaTimeActivity("token-123")).toBeNull();
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
 	it.each([401, 403, 429])("%i では再試行しない", async (status) => {
 		const fetchMock = vi.fn(
 			async () => new Response("private body", { status }),

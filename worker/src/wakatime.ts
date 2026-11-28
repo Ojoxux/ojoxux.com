@@ -80,6 +80,7 @@ export function toActivity(json: WakaTimeStatsResponse): WakaTimeActivity {
 
 class WakaTimeStatusError extends Data.TaggedError("WakaTimeStatusError")<{
 	readonly status: number;
+	readonly hasRetryAfter: boolean;
 }> {}
 
 class WakaTimeTransportError extends Data.TaggedError(
@@ -102,7 +103,10 @@ export function fetchWakaTimeActivity(
 
 			if (!response.ok) {
 				void response.body?.cancel().catch(() => {});
-				throw new WakaTimeStatusError({ status: response.status });
+				throw new WakaTimeStatusError({
+					status: response.status,
+					hasRetryAfter: response.headers.has("Retry-After"),
+				});
 			}
 
 			return response.text();
@@ -122,6 +126,7 @@ export function fetchWakaTimeActivity(
 				error._tag === "TimeoutError" ||
 				error._tag === "WakaTimeTransportError" ||
 				(error._tag === "WakaTimeStatusError" &&
+					!error.hasRetryAfter &&
 					(error.status === 408 || error.status >= 500)),
 		}),
 		Effect.catch((error) =>
