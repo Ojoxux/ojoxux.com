@@ -1,6 +1,5 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  // トップレベル = production（ローカル dev もこれを使う）
   "name": "ojoxux-com",
   "compatibility_date": "2025-01-05",
   "main": "worker/src/index.ts",
@@ -21,8 +20,6 @@
     }
   ],
   "env": {
-    // Worker 名は自動で "ojoxux-com-staging" になる
-    // vars / d1_databases は継承されないので env 側で再定義が必要
     "staging": {
       "observability": {
         "enabled": false
