@@ -18,7 +18,7 @@
     "noEmit": true
   },
   "include": [
-    "fe/src/**/*.ts",
+    "app/**/*.ts",
     "shared/**/*.ts",
     "vite.config.ts",
     "vitest.config.ts"
