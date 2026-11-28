@@ -98,6 +98,7 @@ export function fetchWakaTimeActivity(
 					Authorization: `Bearer ${accessToken}`,
 					"User-Agent": "ojoxux.com (+https://ojoxux.com)",
 				},
+				redirect: "manual",
 				signal,
 			});
 

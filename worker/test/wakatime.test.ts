@@ -151,6 +151,22 @@ describe("fetchWakaTimeActivity", () => {
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 	});
 
+	it("WakaTime のリダイレクトを追従しない", async () => {
+		const fetchMock = vi.fn(
+			async (_url: URL, _init: RequestInit) =>
+				new Response(null, {
+					status: 302,
+					headers: { Location: "/api/v1/users/current/stats/redirected" },
+				}),
+		);
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		vi.stubGlobal("fetch", fetchMock);
+
+		expect(await fetchWakaTimeActivity("token-123")).toBeNull();
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+		expect(fetchMock.mock.calls[0]?.[1].redirect).toBe("manual");
+	});
+
 	it.each([401, 403, 429])("%i では再試行しない", async (status) => {
 		const fetchMock = vi.fn(
 			async () => new Response("private body", { status }),
