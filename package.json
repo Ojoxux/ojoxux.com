@@ -2,14 +2,18 @@
 	"name": "ojoxux.com",
 	"private": true,
 	"type": "module",
+	"imports": {
+		"#shared/*": "./shared/*",
+		"#ui/*": "./app/components/ui/*"
+	},
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
-		"deploy:prod": "pnpm run build && wrangler d1 migrations apply DB --remote --config wrangler.jsonc && wrangler deploy",
+		"deploy:prod": "pnpm run build && wrangler deploy",
 		"test": "vitest run",
-		"typecheck": "tsc -p tsconfig.json && tsc -p worker/tsconfig.json",
-		"db:migrate:local": "wrangler d1 migrations apply ojoxux-com-prod-db --local",
+		"typecheck": "tsc -p tsconfig.json && tsc -p server/tsconfig.json",
+		"db:init:local": "wrangler d1 execute DB --local --file server/schema.sql",
 		"format": "biome format --write",
 		"format:check": "biome format",
 		"lint": "biome lint",
