@@ -4,6 +4,7 @@
     "config:recommended"
   ],
   "timezone": "Asia/Tokyo",
+  "semanticCommits": "enabled",
   "baseBranchPatterns": ["staging"],
   "prHourlyLimit": 0,
   "minimumReleaseAge": "3 days",
@@ -19,6 +20,10 @@
     "schedule": ["on monday"]
   },
   "packageRules": [
+    {
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "minimumReleaseAge": null
+    },
     {
       "description": "Group Cloudflare deployment tooling into a single PR",
       "matchPackageNames": ["wrangler", "@cloudflare/vite-plugin", "@cloudflare/workers-types"],
