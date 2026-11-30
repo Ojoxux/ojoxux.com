@@ -4,6 +4,7 @@
     "config:recommended"
   ],
   "timezone": "Asia/Tokyo",
+  "semanticCommits": "enabled",
   "baseBranchPatterns": ["staging"],
   "prHourlyLimit": 0,
   "minimumReleaseAge": "3 days",
