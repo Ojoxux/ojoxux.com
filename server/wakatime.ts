@@ -1,4 +1,6 @@
-import { Data, Effect, Schedule, Schema } from "effect";
+import { Fetch } from "@monarcode/effetch";
+import { Effect, Layer, Schedule, Schema } from "effect";
+import { FetchHttpClient, Headers, HttpClient } from "effect/http";
 import { type WakaTimeActivity, WakaTimeLanguage } from "#shared/api-schema.ts";
 
 const DateString = Schema.String.check(
@@ -16,10 +18,6 @@ const WakaTimeStatsResponse = Schema.Struct({
 	}),
 });
 export type WakaTimeStatsResponse = typeof WakaTimeStatsResponse.Type;
-
-const decodeWakaTimeStats = Schema.decodeUnknownEffect(
-	Schema.fromJsonString(WakaTimeStatsResponse),
-);
 
 export const EMPTY_ACTIVITY: WakaTimeActivity = {
 	rangeText: "",
@@ -75,68 +73,55 @@ export function toActivity(json: WakaTimeStatsResponse): WakaTimeActivity {
 	};
 }
 
-class WakaTimeStatusError extends Data.TaggedError("WakaTimeStatusError")<{
-	readonly status: number;
-	readonly hasRetryAfter: boolean;
-}> {}
-
-class WakaTimeTransportError extends Data.TaggedError(
-	"WakaTimeTransportError",
-) {}
+const WakaTimeHttp = Layer.mergeAll(
+	FetchHttpClient.layer,
+	Layer.succeed(FetchHttpClient.RequestInit, { redirect: "manual" }),
+	Layer.succeed(HttpClient.TracerPropagationEnabled, false),
+);
 
 // 失敗時は null を返す（呼び出し側でキャッシュせずに空データを返す）
 export function fetchWakaTimeActivity(
 	accessToken: string,
 ): Promise<WakaTimeActivity | null> {
-	const load = Effect.tryPromise({
-		try: async (signal) => {
-			const response = await fetch(WAKATIME_STATS_URL, {
-				headers: {
-					Authorization: `Bearer ${accessToken}`,
-					"User-Agent": "ojoxux.com (+https://ojoxux.com)",
-				},
-				redirect: "manual",
-				signal,
-			});
-
-			if (!response.ok) {
-				void response.body?.cancel().catch(() => {});
-				throw new WakaTimeStatusError({
-					status: response.status,
-					hasRetryAfter: response.headers.has("Retry-After"),
-				});
-			}
-
-			return response.text();
-		},
-		catch: (error) =>
-			error instanceof WakaTimeStatusError
-				? error
-				: new WakaTimeTransportError(),
+	const load = Effect.gen(function* () {
+		const api = yield* Fetch.make({
+			headers: {
+				Authorization: `Bearer ${accessToken}`,
+				"User-Agent": "ojoxux.com (+https://ojoxux.com)",
+			},
+		});
+		const stats = yield* api
+			.get(WAKATIME_STATS_URL, { output: WakaTimeStatsResponse })
+			.pipe(
+				Effect.timeout("3 seconds"),
+				Effect.retry({
+					times: 1,
+					schedule: Schedule.spaced("250 millis"),
+					while: (error) =>
+						error._tag === "TimeoutError" ||
+						error._tag === "NetworkError" ||
+						(error._tag === "HttpError" &&
+							!hasRetryAfter(error) &&
+							(error.status === 408 || error.status >= 500)),
+				}),
+			);
+		return toActivity(stats);
 	}).pipe(
-		Effect.flatMap(decodeWakaTimeStats),
-		Effect.map(toActivity),
-		Effect.timeout("3 seconds"),
-		Effect.retry({
-			times: 1,
-			schedule: Schedule.spaced("250 millis"),
-			while: (error) =>
-				error._tag === "TimeoutError" ||
-				error._tag === "WakaTimeTransportError" ||
-				(error._tag === "WakaTimeStatusError" &&
-					!error.hasRetryAfter &&
-					(error.status === 408 || error.status >= 500)),
-		}),
 		Effect.catch((error) =>
 			Effect.sync(() => {
 				console.error("Failed to fetch WakaTime stats:", {
 					reason: error._tag,
-					...(error._tag === "WakaTimeStatusError" && { status: error.status }),
+					...(error._tag === "HttpError" && { status: error.status }),
 				});
 				return null;
 			}),
 		),
+		Effect.provide(WakaTimeHttp),
 	);
 
 	return Effect.runPromise(load);
+}
+
+function hasRetryAfter(error: Fetch.HttpError): boolean {
+	return Headers.has(error.headers, "retry-after");
 }

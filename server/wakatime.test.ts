@@ -130,7 +130,7 @@ describe("fetchWakaTimeActivity", () => {
 		expect(log).toHaveBeenCalledExactlyOnceWith(
 			"Failed to fetch WakaTime stats:",
 			{
-				reason: "WakaTimeStatusError",
+				reason: "HttpError",
 				status: 503,
 			},
 		);
@@ -179,7 +179,7 @@ describe("fetchWakaTimeActivity", () => {
 		expect(log).toHaveBeenCalledExactlyOnceWith(
 			"Failed to fetch WakaTime stats:",
 			{
-				reason: "WakaTimeStatusError",
+				reason: "HttpError",
 				status,
 			},
 		);
@@ -205,7 +205,7 @@ describe("fetchWakaTimeActivity", () => {
 		expect(log).toHaveBeenCalledExactlyOnceWith(
 			"Failed to fetch WakaTime stats:",
 			{
-				reason: "SchemaError",
+				reason: "DecodeError",
 			},
 		);
 	});
