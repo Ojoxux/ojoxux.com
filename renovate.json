@@ -21,6 +21,10 @@
   },
   "packageRules": [
     {
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "minimumReleaseAge": null
+    },
+    {
       "description": "Group Cloudflare deployment tooling into a single PR",
       "matchPackageNames": ["wrangler", "@cloudflare/vite-plugin", "@cloudflare/workers-types"],
       "groupName": "cloudflare tooling"
