@@ -1,6 +1,10 @@
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { defineConfig } from "vite";
 
-export default defineConfig({
-	plugins: [cloudflare()],
-});
+export default defineConfig(({ command }) => ({
+	plugins: [
+		cloudflare(
+			command === "serve" ? { config: { vars: { WAKATIME_MOCK: "1" } } } : {},
+		),
+	],
+}));
