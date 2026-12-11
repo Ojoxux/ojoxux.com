@@ -34,6 +34,6 @@
 		"@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@22128c6",
 		"@monarcode/effetch": "^0.1.0",
 		"effect": "^4.1.6",
-		"hono": "^4.13.13"
+		"hono": "^5.0.0"
 	}
 }
