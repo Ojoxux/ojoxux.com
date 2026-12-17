@@ -9,12 +9,7 @@ export type Color = string;
 
 /** 玉の種類（菊・牡丹・冠・千輪・芯入り・色変わり） */
 export type Kind =
-	| "Kiku"
-	| "Botan"
-	| "Kamuro"
-	| "Senrin"
-	| "ShinIri"
-	| "IroHenka";
+	"Kiku" | "Botan" | "Kamuro" | "Senrin" | "ShinIri" | "IroHenka";
 
 /** 玉の大きさ */
 export type Grade = "Small" | "Medium" | "Large" | "XLarge";
