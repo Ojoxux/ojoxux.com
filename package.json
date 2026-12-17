@@ -20,7 +20,7 @@
 		"check": "biome check"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.10",
+		"@biomejs/biome": "2.6.11",
 		"@cloudflare/vite-plugin": "^1.64.0",
 		"@cloudflare/workers-types": "^5.20261016.1",
 		"@effect/vitest": "^4.1.6",
@@ -34,6 +34,6 @@
 		"@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@22128c6",
 		"@monarcode/effetch": "^0.1.0",
 		"effect": "^4.1.6",
-		"hono": "^4.13.13"
+		"hono": "^5.0.0"
 	}
 }
