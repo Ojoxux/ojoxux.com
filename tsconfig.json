@@ -21,6 +21,7 @@
     "app/**/*.ts",
     "shared/**/*.ts",
     "vite.config.ts",
-    "vitest.config.ts"
+    "vitest.config.ts",
+    "alchemy.run.ts"
   ]
 }
