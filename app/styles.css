@@ -594,26 +594,19 @@ code {
 	gap: 12px;
 }
 
-.activity__blocks {
-	display: flex;
+.activity__bar {
 	height: 8px;
 	min-width: 0;
 	flex: 1;
-	gap: 2px;
-}
-
-.activity__block {
-	height: 100%;
-	flex: 1;
+	overflow: hidden;
 	border-radius: 1px;
-}
-
-.activity__block--filled {
-	background-color: rgba(255, 255, 255, 0.7);
-}
-
-.activity__block--empty {
 	background-color: rgba(255, 255, 255, 0.1);
+}
+
+.activity__bar-fill {
+	height: 100%;
+	border-radius: 1px;
+	background-color: rgba(255, 255, 255, 0.7);
 }
 
 .activity__duration {
